@@ -63,6 +63,13 @@ namespace InventoryService
 
             var app = builder.Build();
 
+            // Apply database migrations
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
+                db.Database.Migrate();
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();

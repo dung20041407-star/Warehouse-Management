@@ -95,6 +95,15 @@ namespace WarehouseTransactionService
 
             var app = builder.Build();
 
+            // Apply database migrations
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider
+                    .GetRequiredService<WarehouseTransactionDbContext>();
+
+                db.Database.Migrate();
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();

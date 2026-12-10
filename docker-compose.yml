@@ -1,0 +1,131 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: warehouse-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "WarehouseDev2026!Strong"
+    ports:
+      - "1433:1433"
+    volumes:
+      - warehouse_sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - warehouse-network
+
+  authservice:
+    build:
+      context: ./AuthService
+    container_name: warehouse-authservice
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=AuthDB;User Id=sa;Password=WarehouseDev2026!Strong;TrustServerCertificate=True;Encrypt=False"
+      Jwt__SecretKey: "FUeGaskKdO3NN+Xkr4+KeObIaovYL857ITQP3n3i/ec="
+      Jwt__Issuer: "WarehouseManagement.AuthService"
+      Jwt__Audience: "WarehouseManagement"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - warehouse-network
+
+  productservice:
+    build:
+      context: ./ProductService
+    container_name: warehouse-productservice
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ProductDB;User Id=sa;Password=WarehouseDev2026!Strong;TrustServerCertificate=True;Encrypt=False"
+      Jwt__SecretKey: "FUeGaskKdO3NN+Xkr4+KeObIaovYL857ITQP3n3i/ec="
+      Jwt__Issuer: "WarehouseManagement.AuthService"
+      Jwt__Audience: "WarehouseManagement"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - warehouse-network
+
+  supplierservice:
+    build:
+      context: ./SupplierService
+    container_name: warehouse-supplierservice
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=SupplierDB;User Id=sa;Password=WarehouseDev2026!Strong;TrustServerCertificate=True;Encrypt=False"
+      Jwt__SecretKey: "FUeGaskKdO3NN+Xkr4+KeObIaovYL857ITQP3n3i/ec="
+      Jwt__Issuer: "WarehouseManagement.AuthService"
+      Jwt__Audience: "WarehouseManagement"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - warehouse-network
+
+  inventoryservice:
+    build:
+      context: ./InventoryService
+    container_name: warehouse-inventoryservice
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=InventoryDB;User Id=sa;Password=WarehouseDev2026!Strong;TrustServerCertificate=True;Encrypt=False"
+      Jwt__SecretKey: "FUeGaskKdO3NN+Xkr4+KeObIaovYL857ITQP3n3i/ec="
+      Jwt__Issuer: "WarehouseManagement.AuthService"
+      Jwt__Audience: "WarehouseManagement"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - warehouse-network
+
+  warehousetransactionservice:
+    build:
+      context: ./WarehouseTransactionService
+    container_name: warehouse-transactionservice
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=WarehouseTransactionDB;User Id=sa;Password=WarehouseDev2026!Strong;TrustServerCertificate=True;Encrypt=False"
+      Jwt__SecretKey: "FUeGaskKdO3NN+Xkr4+KeObIaovYL857ITQP3n3i/ec="
+      Jwt__Issuer: "WarehouseManagement.AuthService"
+      Jwt__Audience: "WarehouseManagement"
+      ServiceUrls__ProductService: "http://productservice:8080"
+      ServiceUrls__SupplierService: "http://supplierservice:8080"
+      ServiceUrls__InventoryService: "http://inventoryservice:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      productservice:
+        condition: service_started
+      supplierservice:
+        condition: service_started
+      inventoryservice:
+        condition: service_started
+    networks:
+      - warehouse-network
+
+  frontend:
+    build:
+      context: ./WarehouseManagementUI
+    container_name: warehouse-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - authservice
+      - productservice
+      - supplierservice
+      - inventoryservice
+      - warehousetransactionservice
+    networks:
+      - warehouse-network
+
+volumes:
+  warehouse_sql_data:
+
+networks:
+  warehouse-network:
+    driver: bridge

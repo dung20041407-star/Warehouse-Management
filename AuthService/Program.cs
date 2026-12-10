@@ -72,6 +72,12 @@ namespace AuthService
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
+            // Apply Database Migrations
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+                db.Database.Migrate();
+            }
 
             if (app.Environment.IsDevelopment())
             {

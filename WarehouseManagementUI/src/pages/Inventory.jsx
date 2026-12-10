@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../services/api'
 
-const INVENTORY_API = 'https://localhost:7155/api/Inventory'
-const PRODUCT_API = 'https://localhost:7151/api/Products'
+const INVENTORY_API = '/api/Inventory'
+const PRODUCT_API = '/api/Products'
 
 async function getErrorMessage(response) {
   const text = await response.text()

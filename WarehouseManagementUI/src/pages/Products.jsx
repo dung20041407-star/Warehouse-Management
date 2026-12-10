@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../services/api'
 
-const API_URL = 'https://localhost:7151/api/Products'
+const API_URL = '/api/Products'
 
 const emptyForm = {
   productCode: '',

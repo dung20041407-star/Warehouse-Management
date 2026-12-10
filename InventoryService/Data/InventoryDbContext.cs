@@ -22,9 +22,13 @@ namespace InventoryService.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // InventoryBalance
+            // InventoryBalance: ProductId comes from ProductService.
             modelBuilder.Entity<InventoryBalance>()
                 .HasKey(i => i.ProductId);
+
+            modelBuilder.Entity<InventoryBalance>()
+                .Property(i => i.ProductId)
+                .ValueGeneratedNever();
 
             // StockTransaction
             modelBuilder.Entity<StockTransaction>()
@@ -34,11 +38,14 @@ namespace InventoryService.Data
             modelBuilder.Entity<InventoryLot>()
                 .HasKey(l => l.LotId);
 
+            modelBuilder.Entity<InventoryLot>()
+                .Property(l => l.UnitCost)
+                .HasPrecision(18, 2);
+
             // InventoryLotAllocation
             modelBuilder.Entity<InventoryLotAllocation>()
                 .HasKey(a => a.AllocationId);
 
-            // Relationship: InventoryLotAllocation -> InventoryLot
             modelBuilder.Entity<InventoryLotAllocation>()
                 .HasOne(a => a.InventoryLot)
                 .WithMany()

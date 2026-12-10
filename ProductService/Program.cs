@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Security.Claims;
 using ProductService.Data;
 
 namespace ProductService
@@ -68,6 +67,13 @@ namespace ProductService
 
             var app = builder.Build();
 
+            // Apply database migrations
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
+                db.Database.Migrate();
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
@@ -79,7 +85,6 @@ namespace ProductService
 
             app.UseCors("AllowReactApp");
 
-            // Authentication must run before Authorization
             app.UseAuthentication();
             app.UseAuthorization();
 

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../services/api'
 
-const PRODUCT_API = 'https://localhost:7151/api/Products'
-const INVENTORY_API = 'https://localhost:7155/api/Inventory'
-const EXPORT_API = 'https://localhost:7112/api/Exports'
+const PRODUCT_API = '/api/Products'
+const INVENTORY_API = '/api/Inventory'
+const EXPORT_API = '/api/Exports'
 
 const emptyDetail = () => ({
   key: crypto.randomUUID(),

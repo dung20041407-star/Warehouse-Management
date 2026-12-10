@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from 'react'
 
 const AuthContext = createContext(null)
 
-const AUTH_API = 'https://localhost:7170/api/Auth'
+const AUTH_API = '/api/Auth'
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(

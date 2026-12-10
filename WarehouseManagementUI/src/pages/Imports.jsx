@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../services/api'
 
-const SUPPLIER_API = 'https://localhost:7162/api/Suppliers'
-const PRODUCT_API = 'https://localhost:7151/api/Products'
-const IMPORT_API = 'https://localhost:7112/api/Imports'
+const SUPPLIER_API = '/api/Suppliers'
+const PRODUCT_API = '/api/Products'
+const IMPORT_API = '/api/Imports'
 
 // Create an empty product detail row
 const createEmptyDetail = () => ({
