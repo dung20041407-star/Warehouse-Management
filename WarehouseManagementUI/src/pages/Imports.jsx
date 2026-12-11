@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../services/api'
 
+const statusLabel = status => ({ Pending: 'Đang xử lý', Completed: 'Hoàn tất', Failed: 'Thất bại', Reversed: 'Đã hoàn tác' })[status] || 'Không rõ'
+
 const SUPPLIER_API = '/api/Suppliers'
 const PRODUCT_API = '/api/Products'
 const IMPORT_API = '/api/Imports'
@@ -18,7 +20,7 @@ async function getErrorMessage(response) {
   const text = await response.text()
 
   if (!text) {
-    return `Request failed: HTTP ${response.status}`
+    return `Yêu cầu thất bại: HTTP ${response.status}`
   }
 
   try {
@@ -239,12 +241,12 @@ function Imports() {
 
       // Validate supplier
       if (!supplierId) {
-        throw new Error('Please select a supplier.')
+        throw new Error('Vui lòng chọn nhà cung cấp.')
       }
 
       // Validate details
       if (details.length === 0) {
-        throw new Error('Please add at least one product.')
+        throw new Error('Vui lòng thêm ít nhất một sản phẩm.')
       }
 
       const invalidDetail = details.some(detail =>
@@ -255,7 +257,7 @@ function Imports() {
 
       if (invalidDetail) {
         throw new Error(
-          'Please check product, quantity and unit cost.'
+          'Vui lòng kiểm tra sản phẩm, số lượng và đơn giá.'
         )
       }
 
@@ -306,19 +308,19 @@ function Imports() {
         throw new Error(
           result.message ||
           result.error ||
-          `Import failed: HTTP ${response.status}`
+          `Nhập kho thất bại: HTTP ${response.status}`
         )
       }
 
       // Handle successful import
       setSuccess(
         result.message ||
-        'Import request processed successfully.'
+        'Đã xử lý phiếu nhập.'
       )
 
       if (historyError) {
         setError(
-          `Import completed, but history could not be refreshed: ${historyError}`
+          `Đã nhập kho nhưng không thể cập nhật lịch sử: ${historyError}`
         )
       }
 
@@ -334,7 +336,7 @@ function Imports() {
         await fetchImports()
       } catch (historyErr) {
         setError(
-          `${err.message}. Could not refresh import history: ${historyErr.message}`
+          `${err.message}. Không thể cập nhật lịch sử nhập kho: ${historyErr.message}`
         )
       }
 
@@ -353,7 +355,7 @@ function Imports() {
         <div className="spinner-border text-primary"></div>
 
         <p className="text-secondary mt-2">
-          Loading import data...
+          Đang tải dữ liệu nhập kho...
         </p>
       </div>
     )
@@ -373,11 +375,11 @@ function Imports() {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
           <h4 className="fw-bold mb-1">
-            Import Management
+            Quản lý nhập kho
           </h4>
 
           <p className="text-secondary mb-0">
-            Create and manage warehouse import receipts
+            Tạo và quản lý phiếu nhập kho
           </p>
         </div>
       </div>
@@ -410,7 +412,7 @@ function Imports() {
 
         <div className="card-header bg-white py-3">
           <h6 className="fw-bold mb-0">
-            Create Import Receipt
+            Tạo phiếu nhập
           </h6>
         </div>
 
@@ -424,7 +426,7 @@ function Imports() {
               <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
-                  Supplier <span className="text-danger">*</span>
+                  Nhà cung cấp <span className="text-danger">*</span>
                 </label>
 
                 <select
@@ -434,7 +436,7 @@ function Imports() {
                   required
                 >
                   <option value="">
-                    Select supplier
+                    Chọn nhà cung cấp
                   </option>
 
                   {suppliers.map(supplier => (
@@ -455,7 +457,7 @@ function Imports() {
             <div className="d-flex justify-content-between align-items-center mb-3">
 
               <h6 className="fw-bold mb-0">
-                Import Details
+                Chi tiết nhập kho
               </h6>
 
               <button
@@ -464,7 +466,7 @@ function Imports() {
                 onClick={handleAddDetail}
               >
                 <i className="bi bi-plus-lg me-1"></i>
-                Add Product
+                Thêm sản phẩm
               </button>
 
             </div>
@@ -478,10 +480,10 @@ function Imports() {
                 <thead className="table-light">
                   <tr>
                     <th style={{ width: '5%' }}>#</th>
-                    <th style={{ width: '40%' }}>Product</th>
-                    <th style={{ width: '17%' }}>Quantity</th>
-                    <th style={{ width: '25%' }}>Unit Cost</th>
-                    <th style={{ width: '13%' }}>Action</th>
+                    <th style={{ width: '40%' }}>Sản phẩm</th>
+                    <th style={{ width: '17%' }}>Số lượng</th>
+                    <th style={{ width: '25%' }}>Đơn giá</th>
+                    <th style={{ width: '13%' }}>Thao tác</th>
                   </tr>
                 </thead>
 
@@ -508,7 +510,7 @@ function Imports() {
                           required
                         >
                           <option value="">
-                            Select product
+                            Chọn sản phẩm
                           </option>
 
                           {products.map(product => (
@@ -569,7 +571,7 @@ function Imports() {
                           className="btn btn-sm btn-outline-danger"
                           onClick={() => handleRemoveDetail(index)}
                           disabled={details.length === 1}
-                          title="Remove product"
+                          title="Xóa sản phẩm"
                         >
                           <i className="bi bi-trash"></i>
                         </button>
@@ -591,7 +593,7 @@ function Imports() {
               <div className="text-end">
 
                 <span className="text-secondary me-3">
-                  Total Amount:
+                  Tổng tiền:
                 </span>
 
                 <span className="fw-bold fs-5">
@@ -612,7 +614,7 @@ function Imports() {
                 onClick={handleReset}
                 disabled={saving}
               >
-                Reset
+                Đặt lại
               </button>
 
               <button
@@ -623,12 +625,12 @@ function Imports() {
                 {saving ? (
                   <>
                     <span className="spinner-border spinner-border-sm me-2"></span>
-                    Processing...
+                    Đang xử lý...
                   </>
                 ) : (
                   <>
                     <i className="bi bi-check-lg me-2"></i>
-                    Create Import
+                    Tạo phiếu nhập
                   </>
                 )}
               </button>
@@ -649,7 +651,7 @@ function Imports() {
         <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
 
           <h6 className="fw-bold mb-0">
-            Import History ({recentImports.length})
+            Lịch sử nhập kho ({recentImports.length})
           </h6>
 
           <button
@@ -660,7 +662,7 @@ function Imports() {
             }
           >
             <i className="bi bi-arrow-clockwise me-1"></i>
-            Refresh
+            Làm mới
           </button>
 
         </div>
@@ -670,7 +672,7 @@ function Imports() {
           {recentImports.length === 0 ? (
 
             <p className="text-secondary text-center mb-0 py-3">
-              No import receipts found.
+              Chưa có phiếu nhập nào.
             </p>
 
           ) : (
@@ -681,13 +683,13 @@ function Imports() {
 
                 <thead className="table-light">
                   <tr>
-                    <th>Receipt Code</th>
-                    <th>Supplier</th>
-                    <th>Created At</th>
-                    <th>Items</th>
-                    <th>Total Amount</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>Mã phiếu</th>
+                    <th>Nhà cung cấp</th>
+                    <th>Ngày tạo</th>
+                    <th>Mặt hàng</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
 
@@ -719,7 +721,7 @@ function Imports() {
                         <td>
                           {supplier
                             ? supplier.supplierName
-                            : `Supplier #${receipt.supplierId}`}
+                            : `Nhà cung cấp #${receipt.supplierId}`}
                         </td>
 
                         <td>
@@ -746,7 +748,7 @@ function Imports() {
                                   : 'bg-warning text-dark'
                             }`}
                           >
-                            {receipt.status || 'Unknown'}
+                            {statusLabel(receipt.status)}
                           </span>
                         </td>
 
@@ -761,7 +763,7 @@ function Imports() {
                             }
                           >
                             <i className="bi bi-eye me-1"></i>
-                            View
+                            Xem
                           </button>
                         </td>
 
@@ -801,7 +803,7 @@ function Imports() {
               <div className="modal-header">
 
                 <h5 className="modal-title fw-bold">
-                  Import Receipt Details
+                  Chi tiết phiếu nhập
                 </h5>
 
                 <button
@@ -822,7 +824,7 @@ function Imports() {
                     <div className="spinner-border text-primary"></div>
 
                     <p className="text-secondary mt-2 mb-0">
-                      Loading receipt details...
+                      Đang tải chi tiết phiếu...
                     </p>
                   </div>
 
@@ -836,7 +838,7 @@ function Imports() {
 
                       <div className="col-md-4">
                         <label className="text-secondary small">
-                          Receipt Code
+                          Mã phiếu
                         </label>
 
                         <p className="fw-semibold mb-0">
@@ -846,20 +848,20 @@ function Imports() {
 
                       <div className="col-md-4">
                         <label className="text-secondary small">
-                          Supplier
+                          Nhà cung cấp
                         </label>
 
                         <p className="fw-semibold mb-0">
                           {suppliers.find(
                             s => s.supplierId === selectedImport.supplierId
                           )?.supplierName ||
-                            `Supplier #${selectedImport.supplierId}`}
+                            `Nhà cung cấp #${selectedImport.supplierId}`}
                         </p>
                       </div>
 
                       <div className="col-md-4">
                         <label className="text-secondary small">
-                          Status
+                          Trạng thái
                         </label>
 
                         <p className="mb-0">
@@ -872,14 +874,14 @@ function Imports() {
                                   : 'bg-warning text-dark'
                             }`}
                           >
-                            {selectedImport.status || 'Unknown'}
+                            {statusLabel(selectedImport.status)}
                           </span>
                         </p>
                       </div>
 
                       <div className="col-md-4">
                         <label className="text-secondary small">
-                          Created At
+                          Ngày tạo
                         </label>
 
                         <p className="fw-semibold mb-0">
@@ -889,7 +891,7 @@ function Imports() {
 
                       <div className="col-md-4">
                         <label className="text-secondary small">
-                          Completed At
+                          Ngày hoàn tất
                         </label>
 
                         <p className="fw-semibold mb-0">
@@ -904,7 +906,7 @@ function Imports() {
                     {selectedImport.failureReason && (
 
                       <div className="alert alert-danger">
-                        <strong>Failure Reason:</strong>
+                        <strong>Lý do thất bại:</strong>
                         <p className="mb-0 mt-1">
                           {selectedImport.failureReason}
                         </p>
@@ -915,7 +917,7 @@ function Imports() {
                     {/* Product details */}
 
                     <h6 className="fw-bold mb-3">
-                      Product Details
+                      Chi tiết sản phẩm
                     </h6>
 
                     <div className="table-responsive">
@@ -925,10 +927,10 @@ function Imports() {
                         <thead className="table-light">
                           <tr>
                             <th style={{ width: '7%' }}>#</th>
-                            <th>Product</th>
-                            <th style={{ width: '15%' }}>Quantity</th>
-                            <th style={{ width: '22%' }}>Unit Cost</th>
-                            <th style={{ width: '22%' }}>Subtotal</th>
+                            <th>Sản phẩm</th>
+                            <th style={{ width: '15%' }}>Số lượng</th>
+                            <th style={{ width: '22%' }}>Đơn giá</th>
+                            <th style={{ width: '22%' }}>Thành tiền</th>
                           </tr>
                         </thead>
 
@@ -953,7 +955,7 @@ function Imports() {
                                   <td>
                                     {product
                                       ? `${product.productCode} - ${product.productName}`
-                                      : `Product #${detail.productId}`}
+                                      : `Sản phẩm #${detail.productId}`}
                                   </td>
 
                                   <td>
@@ -986,7 +988,7 @@ function Imports() {
                       <div className="text-end">
 
                         <span className="text-secondary me-3">
-                          Total Amount:
+                          Tổng tiền:
                         </span>
 
                         <span className="fw-bold fs-5">
@@ -1010,7 +1012,7 @@ function Imports() {
                 ) : (
 
                   <p className="text-secondary text-center py-3">
-                    No receipt details available.
+                    Chưa có chi tiết phiếu.
                   </p>
 
                 )}
@@ -1026,7 +1028,7 @@ function Imports() {
                   className="btn btn-secondary"
                   onClick={handleCloseDetails}
                 >
-                  Close
+                  Đóng
                 </button>
 
               </div>

@@ -15,7 +15,7 @@ const emptyForm = {
 async function getErrorMessage(response) {
   const text = await response.text()
 
-  if (!text) return `Request failed: HTTP ${response.status}`
+  if (!text) return `Yêu cầu thất bại: HTTP ${response.status}`
 
   try {
     const data = JSON.parse(text)
@@ -139,10 +139,8 @@ function Suppliers() {
     const newStatus =
       supplier.status === 'Active' ? 'Inactive' : 'Active'
 
-    const action = newStatus === 'Active' ? 'activate' : 'deactivate'
-
     if (!window.confirm(
-      `Are you sure you want to ${action} "${supplier.supplierName}"?`
+      `Bạn có chắc muốn ${newStatus === 'Active' ? 'kích hoạt' : 'ngừng hoạt động'} "${supplier.supplierName}"?`
     )) {
       return
     }
@@ -165,7 +163,7 @@ function Suppliers() {
 
       await fetchSuppliers()
     } catch (err) {
-      alert(`Cannot change supplier status: ${err.message}`)
+      alert(`Không thể đổi trạng thái: ${err.message}`)
     }
   }
 
@@ -221,15 +219,15 @@ function Suppliers() {
       {/* Page header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Suppliers</h4>
+          <h4 className="fw-bold mb-1">Nhà cung cấp</h4>
           <p className="text-secondary mb-0">
-            Manage your warehouse suppliers
+            Quản lý danh sách nhà cung cấp
           </p>
         </div>
 
         <button className="btn btn-primary" onClick={handleAddClick}>
           <i className="bi bi-plus-lg me-2"></i>
-          Add Supplier
+          Thêm nhà cung cấp
         </button>
       </div>
 
@@ -238,13 +236,13 @@ function Suppliers() {
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h6 className="fw-bold mb-0">
-              Supplier List ({filteredSuppliers.length})
+              Danh sách nhà cung cấp ({filteredSuppliers.length})
             </h6>
 
             <input
               type="text"
               className="form-control"
-              placeholder="Search by code or name..."
+              placeholder="Tìm theo mã hoặc tên..."
               style={{ width: '280px' }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -254,16 +252,16 @@ function Suppliers() {
           {loading ? (
             <div className="text-center py-5">
               <div className="spinner-border text-primary"></div>
-              <p className="text-secondary mt-2">Loading suppliers...</p>
+              <p className="text-secondary mt-2">Đang tải nhà cung cấp...</p>
             </div>
           ) : error ? (
             <div className="alert alert-danger">
-              Cannot load suppliers: {error}
+              Không thể tải nhà cung cấp: {error}
               <button
                 className="btn btn-sm btn-outline-danger ms-3"
                 onClick={fetchSuppliers}
               >
-                Retry
+                Thử lại
               </button>
             </div>
           ) : (
@@ -288,14 +286,14 @@ function Suppliers() {
   </colgroup>
                 <thead className="table-light">
                   <tr>
-                    <th>Supplier Code</th>
-                    <th>Supplier Name</th>
-                    <th>Contact Person</th>
-                    <th>Phone</th>
+                    <th>Mã nhà cung cấp</th>
+                    <th>Tên nhà cung cấp</th>
+                    <th>Người liên hệ</th>
+                    <th>Số điện thoại</th>
                     <th>Email</th>
-                    <th>Address</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>Địa chỉ</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
 
@@ -303,7 +301,7 @@ function Suppliers() {
                   {filteredSuppliers.length === 0 ? (
                     <tr>
                       <td colSpan="8" className="text-center text-secondary py-4">
-                        No suppliers found
+                        Không tìm thấy nhà cung cấp
                       </td>
                     </tr>
                   ) : (
@@ -400,7 +398,7 @@ function Suppliers() {
     }}
     onClick={() => handleStatusChange(supplier)}
   >
-    {supplier.status}
+    {supplier.status === 'Active' ? 'Hoạt động' : 'Ngừng hoạt động'}
   </button>
 </td>
 
@@ -411,7 +409,7 @@ function Suppliers() {
                                   className="btn btn-sm btn-success"
                                   onClick={() => handleSaveEdit(supplier.supplierId)}
                                   disabled={savingEdit}
-                                  title="Save"
+                                  title="Lưu"
                                 >
                                   {savingEdit ? (
                                     <span className="spinner-border spinner-border-sm"></span>
@@ -424,7 +422,7 @@ function Suppliers() {
                                   className="btn btn-sm btn-outline-secondary"
                                   onClick={handleCancelEdit}
                                   disabled={savingEdit}
-                                  title="Cancel"
+                                  title="Hủy"
                                 >
                                   <i className="bi bi-x-lg"></i>
                                 </button>
@@ -435,7 +433,7 @@ function Suppliers() {
                                   className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEditClick(supplier)}
                                 >
-                                  Edit
+                                  Sửa
                                 </button>
 
                               </div>
@@ -466,7 +464,7 @@ function Suppliers() {
               <div className="modal-content border-0 shadow">
                 <form onSubmit={handleAddSubmit}>
                   <div className="modal-header">
-                    <h5 className="modal-title fw-bold">Add Supplier</h5>
+                    <h5 className="modal-title fw-bold">Thêm nhà cung cấp</h5>
                     <button
                       type="button"
                       className="btn-close"
@@ -480,7 +478,7 @@ function Suppliers() {
                     )}
 
                     <div className="mb-3">
-                      <label className="form-label">Supplier Code</label>
+                      <label className="form-label">Mã nhà cung cấp</label>
                       <input
                         className="form-control"
                         name="supplierCode"
@@ -491,7 +489,7 @@ function Suppliers() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label">Supplier Name</label>
+                      <label className="form-label">Tên nhà cung cấp</label>
                       <input
                         className="form-control"
                         name="supplierName"
@@ -502,7 +500,7 @@ function Suppliers() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label">Contact Person</label>
+                      <label className="form-label">Người liên hệ</label>
                       <input
                         className="form-control"
                         name="contactPerson"
@@ -513,7 +511,7 @@ function Suppliers() {
 
                     <div className="row">
                       <div className="col-md-6 mb-3">
-                        <label className="form-label">Phone</label>
+                        <label className="form-label">Số điện thoại</label>
                         <input
                           className="form-control"
                           name="phone"
@@ -535,7 +533,7 @@ function Suppliers() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label">Address</label>
+                      <label className="form-label">Địa chỉ</label>
                       <textarea
                         className="form-control"
                         name="address"
@@ -553,7 +551,7 @@ function Suppliers() {
                       onClick={() => setShowModal(false)}
                       disabled={saving}
                     >
-                      Cancel
+                      Hủy
                     </button>
 
                     <button
@@ -561,7 +559,7 @@ function Suppliers() {
                       className="btn btn-primary"
                       disabled={saving}
                     >
-                      {saving ? 'Saving...' : 'Add Supplier'}
+                      {saving ? 'Đang lưu...' : 'Thêm nhà cung cấp'}
                     </button>
                   </div>
                 </form>

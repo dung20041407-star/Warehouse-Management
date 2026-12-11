@@ -15,7 +15,7 @@ const emptyForm = {
 async function getErrorMessage(response) {
   const text = await response.text()
 
-  if (!text) return `Request failed: HTTP ${response.status}`
+  if (!text) return `Yêu cầu thất bại: HTTP ${response.status}`
 
   try {
     const data = JSON.parse(text)
@@ -30,6 +30,8 @@ function Products() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
 
   // Add Product modal
   const [showModal, setShowModal] = useState(false)
@@ -67,10 +69,13 @@ function Products() {
     fetchProducts()
   }, [])
 
-  // Search
-  const filteredProducts = products.filter((product) =>
-    product.productCode.toLowerCase().includes(search.toLowerCase()) ||
-    product.productName.toLowerCase().includes(search.toLowerCase())
+  // Client-side filters leave the existing API and payloads unchanged.
+  const categories = [...new Set(products.map(product => product.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'))
+  const filteredProducts = products.filter(product =>
+    (!categoryFilter || product.category === categoryFilter) &&
+    (!statusFilter || product.status === statusFilter) &&
+    ((product.productCode || '').toLowerCase().includes(search.toLowerCase()) ||
+      (product.productName || '').toLowerCase().includes(search.toLowerCase()))
   )
 
   // Start editing
@@ -139,10 +144,8 @@ function Products() {
     const newStatus =
       product.status === 'Active' ? 'Inactive' : 'Active'
 
-    const action = newStatus === 'Active' ? 'activate' : 'deactivate'
-
     if (!window.confirm(
-      `Are you sure you want to ${action} "${product.productName}"?`
+      `Bạn có chắc muốn ${newStatus === 'Active' ? 'kích hoạt' : 'ngừng hoạt động'} "${product.productName}"?`
     )) {
       return
     }
@@ -165,7 +168,7 @@ function Products() {
 
       await fetchProducts()
     } catch (err) {
-      alert(`Cannot change product status: ${err.message}`)
+      alert(`Không thể đổi trạng thái: ${err.message}`)
     }
   }
 
@@ -221,16 +224,22 @@ function Products() {
       {/* Page header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Products</h4>
+          <h4 className="fw-bold mb-1">Sản phẩm</h4>
           <p className="text-secondary mb-0">
-            Manage your warehouse products
+            Quản lý danh mục sản phẩm trong kho
           </p>
         </div>
 
         <button className="btn btn-primary" onClick={handleAddClick}>
           <i className="bi bi-plus-lg me-2"></i>
-          Add Product
+          Thêm sản phẩm
         </button>
+      </div>
+
+      <div className="catalog-summary">
+        <div className="catalog-summary-item"><span className="catalog-summary-icon purple"><i className="bi bi-box-seam" /></span><div><span>Tổng sản phẩm</span><strong>{products.length}</strong></div></div>
+        <div className="catalog-summary-item"><span className="catalog-summary-icon green"><i className="bi bi-check-circle" /></span><div><span>Đang hoạt động</span><strong>{products.filter(product => product.status === 'Active').length}</strong></div></div>
+        <div className="catalog-summary-item"><span className="catalog-summary-icon orange"><i className="bi bi-grid" /></span><div><span>Danh mục</span><strong>{categories.length}</strong></div></div>
       </div>
 
       {/* Product table */}
@@ -238,32 +247,29 @@ function Products() {
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h6 className="fw-bold mb-0">
-              Product List ({filteredProducts.length})
+              Danh sách sản phẩm ({filteredProducts.length})
             </h6>
 
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Search by code or name..."
-              style={{ width: '280px' }}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+            <div className="catalog-filters">
+              <label className="catalog-search"><i className="bi bi-search" /><span className="visually-hidden">Tìm sản phẩm</span><input type="search" className="form-control" placeholder="Tìm mã hoặc tên sản phẩm..." value={search} onChange={e => setSearch(e.target.value)} /></label>
+              <select className="form-select" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)} aria-label="Lọc theo danh mục"><option value="">Mọi danh mục</option>{categories.map(category => <option key={category} value={category}>{category}</option>)}</select>
+              <select className="form-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Lọc theo trạng thái"><option value="">Mọi trạng thái</option><option value="Active">Hoạt động</option><option value="Inactive">Ngừng hoạt động</option></select>
+            </div>
           </div>
 
           {loading ? (
             <div className="text-center py-5">
               <div className="spinner-border text-primary"></div>
-              <p className="text-secondary mt-2">Loading products...</p>
+              <p className="text-secondary mt-2">Đang tải sản phẩm...</p>
             </div>
           ) : error ? (
             <div className="alert alert-danger">
-              Cannot load products: {error}
+              Không thể tải sản phẩm: {error}
               <button
                 className="btn btn-sm btn-outline-danger ms-3"
                 onClick={fetchProducts}
               >
-                Retry
+                Thử lại
               </button>
             </div>
           ) : (
@@ -288,14 +294,14 @@ function Products() {
     </colgroup>
                 <thead className="table-light">
                   <tr>
-                    <th>Product Code</th>
-                    <th>Product Name</th>
-                    <th>Description</th>
-                    <th>Category</th>
-                    <th>Brand</th>
-                    <th>Unit</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>Mã sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Mô tả</th>
+                    <th>Danh mục</th>
+                    <th>Thương hiệu</th>
+                    <th>Đơn vị</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
 
@@ -303,7 +309,7 @@ function Products() {
                   {filteredProducts.length === 0 ? (
                     <tr>
                       <td colSpan="8" className="text-center text-secondary py-4">
-                        No products found
+                        Không tìm thấy sản phẩm
                       </td>
                     </tr>
                   ) : (
@@ -337,7 +343,7 @@ function Products() {
                                 onChange={handleEditChange}
                                 required
                               />
-                            ) : product.productName}
+                            ) : <div className="product-name-cell"><span className="product-name-icon"><i className="bi bi-box-seam" /></span><strong>{product.productName}</strong></div>}
                           </td>
 
                           <td>
@@ -402,9 +408,9 @@ function Products() {
     }}
     onClick={() => handleStatusChange(product)}
     disabled={isEditing}
-    title="Click to change status"
+    title="Nhấn để đổi trạng thái"
   >
-    {product.status}
+    {product.status === 'Active' ? 'Hoạt động' : 'Ngừng hoạt động'}
   </button>
 </td>
 
@@ -415,7 +421,7 @@ function Products() {
                                   className="btn btn-sm btn-success"
                                   onClick={() => handleSaveEdit(product.productId)}
                                   disabled={savingEdit}
-                                  title="Save"
+                                  title="Lưu"
                                 >
                                   {savingEdit ? (
                                     <span className="spinner-border spinner-border-sm"></span>
@@ -428,7 +434,7 @@ function Products() {
                                   className="btn btn-sm btn-outline-secondary"
                                   onClick={handleCancelEdit}
                                   disabled={savingEdit}
-                                  title="Cancel"
+                                  title="Hủy"
                                 >
                                   <i className="bi bi-x-lg"></i>
                                 </button>
@@ -438,7 +444,7 @@ function Products() {
   className="btn btn-sm btn-outline-primary"
   onClick={() => handleEditClick(product)}
 >
-  Edit
+  Sửa
 </button>
                             )}
                           </td>
@@ -467,7 +473,7 @@ function Products() {
               <div className="modal-content border-0 shadow">
                 <form onSubmit={handleAddSubmit}>
                   <div className="modal-header">
-                    <h5 className="modal-title fw-bold">Add Product</h5>
+                    <h5 className="modal-title fw-bold">Thêm sản phẩm</h5>
                     <button
                       type="button"
                       className="btn-close"
@@ -481,7 +487,7 @@ function Products() {
                     )}
 
                     <div className="mb-3">
-                      <label className="form-label">Product Code</label>
+                      <label className="form-label">Mã sản phẩm</label>
                       <input
                         className="form-control"
                         name="productCode"
@@ -492,7 +498,7 @@ function Products() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label">Product Name</label>
+                      <label className="form-label">Tên sản phẩm</label>
                       <input
                         className="form-control"
                         name="productName"
@@ -503,7 +509,7 @@ function Products() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label">Description</label>
+                      <label className="form-label">Mô tả</label>
                       <textarea
                         className="form-control"
                         name="description"
@@ -515,7 +521,7 @@ function Products() {
 
                     <div className="row">
                       <div className="col-md-6 mb-3">
-                        <label className="form-label">Unit</label>
+                        <label className="form-label">Đơn vị</label>
                         <input
                           className="form-control"
                           name="unit"
@@ -526,7 +532,7 @@ function Products() {
                       </div>
 
                       <div className="col-md-6 mb-3">
-                        <label className="form-label">Category</label>
+                        <label className="form-label">Danh mục</label>
                         <input
                           className="form-control"
                           name="category"
@@ -538,7 +544,7 @@ function Products() {
                     </div>
 
                     <div className="mb-3">
-                      <label className="form-label">Brand</label>
+                      <label className="form-label">Thương hiệu</label>
                       <input
                         className="form-control"
                         name="brand"
@@ -556,7 +562,7 @@ function Products() {
                       onClick={() => setShowModal(false)}
                       disabled={saving}
                     >
-                      Cancel
+                      Hủy
                     </button>
 
                     <button
@@ -564,7 +570,7 @@ function Products() {
                       className="btn btn-primary"
                       disabled={saving}
                     >
-                      {saving ? 'Saving...' : 'Add Product'}
+                      {saving ? 'Đang lưu...' : 'Thêm sản phẩm'}
                     </button>
                   </div>
                 </form>

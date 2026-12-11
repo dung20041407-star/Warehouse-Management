@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
     const data = await response.json()
 
     if (!response.ok) {
-      throw new Error(data.message || 'Registration failed.')
+      throw new Error(({ 'Username already exists.': 'Tên đăng nhập đã tồn tại.', 'Email already exists.': 'Email đã được sử dụng.' })[data.message] || data.message || 'Đăng ký thất bại.')
     }
 
     return data
@@ -50,7 +50,7 @@ export function AuthProvider({ children }) {
     const data = await response.json()
 
     if (!response.ok) {
-      throw new Error(data.message || 'Login failed.')
+      throw new Error(({ 'Invalid username/email or password.': 'Tên đăng nhập, email hoặc mật khẩu không đúng.', 'This account is inactive.': 'Tài khoản này đã ngừng hoạt động.' })[data.message] || data.message || 'Đăng nhập thất bại.')
     }
 
     localStorage.setItem('token', data.token)

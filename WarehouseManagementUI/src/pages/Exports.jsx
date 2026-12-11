@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../services/api'
 
+const statusLabel = status => ({ Pending: 'Đang xử lý', Completed: 'Hoàn tất', Failed: 'Thất bại', Reversed: 'Đã hoàn tác' })[status] || 'Không rõ'
+
 const PRODUCT_API = '/api/Products'
 const INVENTORY_API = '/api/Inventory'
 const EXPORT_API = '/api/Exports'
@@ -17,7 +19,7 @@ async function getErrorMessage(response) {
   const text = await response.text()
 
   if (!text) {
-    return `Request failed: HTTP ${response.status}`
+    return `Yêu cầu thất bại: HTTP ${response.status}`
   }
 
   try {
@@ -56,7 +58,7 @@ function getStatusBadge(status) {
 
   return (
     <span className={`badge ${styles[status] || 'bg-secondary'}`}>
-      {status || 'Unknown'}
+      {statusLabel(status)}
     </span>
   )
 }
@@ -110,7 +112,7 @@ const [productResponse, exportResponse] = await Promise.all([
 
       setReceipts(exportData)
     } catch (err) {
-      setError(err.message || 'Unable to load export data.')
+      setError(err.message || 'Không thể tải dữ liệu xuất kho.')
     } finally {
       setLoading(false)
     }
@@ -164,7 +166,7 @@ const response = await apiFetch(
         )
       )
     } catch (err) {
-      setError(err.message || 'Unable to load product lots.')
+      setError(err.message || 'Không thể tải lô hàng.')
     }
   }
 
@@ -242,15 +244,15 @@ const response = await apiFetch(
       const quantity = Number(detail.quantity)
 
       if (!detail.productId) {
-        return `Please select a product in detail ${i + 1}.`
+        return `Vui lòng chọn sản phẩm ở dòng ${i + 1}.`
       }
 
       if (!Number.isInteger(quantity) || quantity <= 0) {
-        return `Invalid export quantity in detail ${i + 1}.`
+        return `Số lượng xuất không hợp lệ ở dòng ${i + 1}.`
       }
 
       if (!detail.allocations.length) {
-        return `Please select at least one lot in detail ${i + 1}.`
+        return `Vui lòng chọn ít nhất một lô ở dòng ${i + 1}.`
       }
 
       const allocations = detail.allocations.filter(
@@ -259,13 +261,13 @@ const response = await apiFetch(
       )
 
       if (allocations.length !== detail.allocations.length) {
-        return `Please complete all lot allocations in detail ${i + 1}.`
+        return `Vui lòng điền đủ các lô ở dòng ${i + 1}.`
       }
 
       const allocatedTotal = getAllocationSummary(detail)
 
       if (allocatedTotal !== quantity) {
-        return `Detail ${i + 1}: total allocated quantity (${allocatedTotal}) must equal export quantity (${quantity}).`
+        return `Dòng ${i + 1}: tổng số lượng phân bổ (${allocatedTotal}) phải bằng số lượng xuất (${quantity}).`
       }
 
       const grouped = {}
@@ -282,11 +284,11 @@ const response = await apiFetch(
         )
 
         if (!lot) {
-          return `Lot ${lotId} is not available for this product.`
+          return `Lô ${lotId} không khả dụng cho sản phẩm này.`
         }
 
         if (allocatedQuantity > lot.remainingQuantity) {
-          return `Lot ${lotId} only has ${lot.remainingQuantity} units remaining.`
+          return `Lô ${lotId} chỉ còn ${lot.remainingQuantity} sản phẩm.`
         }
       }
     }
@@ -301,7 +303,7 @@ const response = await apiFetch(
     setSuccess('')
 
     if (!recipient.trim()) {
-      setError('Please enter the recipient.')
+      setError('Vui lòng nhập tên người nhận.')
       return
     }
 
@@ -343,7 +345,7 @@ const response = await apiFetch(EXPORT_API, {
       const result = await response.json()
 
       setSuccess(
-        result.message || 'Export receipt created successfully.'
+        result.message || 'Đã tạo phiếu xuất.'
       )
 
       setRecipient('')
@@ -352,7 +354,7 @@ const response = await apiFetch(EXPORT_API, {
 
       await loadInitialData()
     } catch (err) {
-      setError(err.message || 'Unable to create export receipt.')
+      setError(err.message || 'Không thể tạo phiếu xuất.')
     } finally {
       setSubmitting(false)
     }
@@ -371,7 +373,7 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
       const data = await response.json()
       setSelectedReceipt(data)
     } catch (err) {
-      setError(err.message || 'Unable to load export details.')
+      setError(err.message || 'Không thể tải chi tiết phiếu xuất.')
     }
   }
 
@@ -390,7 +392,7 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
     )
 
     if (failedDetails.length === 0) {
-      setError('There are no failed details to retry.')
+      setError('Không có mục thất bại nào cần thử lại.')
       return
     }
 
@@ -419,7 +421,7 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
 
       setRetryDetails(rows)
     } catch (err) {
-      setError(err.message || 'Unable to load lots for retry.')
+      setError(err.message || 'Không thể tải lô hàng để thử lại.')
     } finally {
       setRetryLoading(false)
     }
@@ -488,7 +490,7 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
       const quantity = Number(detail.quantity)
 
       if (!Number.isInteger(quantity) || quantity <= 0) {
-        return `Invalid quantity for detail ${detail.exportDetailId}.`
+        return `Số lượng không hợp lệ ở chi tiết ${detail.exportDetailId}.`
       }
 
       if (
@@ -500,7 +502,7 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
             Number(allocation.quantity) <= 0
         )
       ) {
-        return `Please complete all lot allocations for detail ${detail.exportDetailId}.`
+        return `Vui lòng điền đủ các lô cho chi tiết ${detail.exportDetailId}.`
       }
 
       const total = detail.allocations.reduce(
@@ -509,7 +511,7 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
       )
 
       if (total !== quantity) {
-        return `Detail ${detail.exportDetailId}: allocated quantity (${total}) must equal export quantity (${quantity}).`
+        return `Chi tiết ${detail.exportDetailId}: số lượng phân bổ (${total}) phải bằng số lượng xuất (${quantity}).`
       }
 
       const grouped = {}
@@ -527,11 +529,11 @@ const response = await apiFetch(`${EXPORT_API}/${receiptId}`)
         )
 
         if (!lot) {
-          return `Lot ${lotId} is not available for detail ${detail.exportDetailId}.`
+          return `Lô ${lotId} không khả dụng cho chi tiết ${detail.exportDetailId}.`
         }
 
         if (allocatedQuantity > lot.remainingQuantity) {
-          return `Lot ${lotId} only has ${lot.remainingQuantity} units remaining.`
+          return `Lô ${lotId} chỉ còn ${lot.remainingQuantity} sản phẩm.`
         }
       }
     }
@@ -582,13 +584,13 @@ const response = await apiFetch(
 
       const result = await response.json()
 
-      setSuccess(result.message || 'Export retry processed.')
+      setSuccess(result.message || 'Đã xử lý yêu cầu thử lại.')
 
       await loadInitialData()
       await openReceipt(selectedReceipt.exportReceiptId)
       setRetryDetails([])
     } catch (err) {
-      setError(err.message || 'Unable to retry export.')
+      setError(err.message || 'Không thể thử xuất lại.')
     } finally {
       setProcessing(false)
     }
@@ -598,7 +600,7 @@ const response = await apiFetch(
     if (!selectedReceipt) return
 
     const confirmed = window.confirm(
-      `Are you sure you want to reverse export receipt ${selectedReceipt.receiptCode}?`
+      `Bạn có chắc muốn hoàn tác phiếu xuất ${selectedReceipt.receiptCode}?`
     )
 
     if (!confirmed) return
@@ -621,12 +623,12 @@ const response = await apiFetch(
 
       const result = await response.json()
 
-      setSuccess(result.message || 'Export receipt reversed successfully.')
+      setSuccess(result.message || 'Đã hoàn tác phiếu xuất.')
 
       await loadInitialData()
       await openReceipt(selectedReceipt.exportReceiptId)
     } catch (err) {
-      setError(err.message || 'Unable to reverse export receipt.')
+      setError(err.message || 'Không thể hoàn tác phiếu xuất.')
     } finally {
       setProcessing(false)
     }
@@ -639,7 +641,7 @@ const response = await apiFetch(
 
     return product
       ? `${product.productCode} - ${product.productName}`
-      : `Product #${productId}`
+      : `Sản phẩm #${productId}`
   }
 
 function renderAllocationEditor(detail, isRetry = false) {
@@ -660,7 +662,7 @@ function renderAllocationEditor(detail, isRetry = false) {
   return (
     <div className="mt-3">
       <div className="d-flex justify-content-between align-items-center mb-2">
-        <strong className="small">Lot Allocations</strong>
+        <strong className="small">Phân bổ lô hàng</strong>
 
         <button
           type="button"
@@ -672,7 +674,7 @@ function renderAllocationEditor(detail, isRetry = false) {
           }
         >
           <i className="bi bi-plus-lg me-1"></i>
-          Add Lot
+          Thêm lô
         </button>
       </div>
 
@@ -703,7 +705,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                   )
                 }
               >
-                <option value="">Select lot</option>
+                <option value="">Chọn lô</option>
 
                 {detail.lots.map(item => (
                   <option
@@ -722,7 +724,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                 type="number"
                 min="1"
                 className="form-control form-control-sm"
-                placeholder="Quantity"
+                placeholder="Số lượng"
                 value={allocation.quantity}
                 onChange={event =>
                   updateAllocationHandler(
@@ -749,7 +751,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                 onClick={() =>
                   removeAllocationHandler(detailKey, index)
                 }
-                title="Remove allocation"
+                title="Xóa phân bổ"
               >
                 <i className="bi bi-trash"></i>
               </button>
@@ -779,9 +781,9 @@ function renderAllocationEditor(detail, isRetry = false) {
     <div>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="mb-1">Export Management</h4>
+          <h4 className="mb-1">Quản lý xuất kho</h4>
           <p className="text-secondary mb-0">
-            Create export receipts and manage outgoing stock.
+            Tạo phiếu xuất và quản lý hàng xuất kho.
           </p>
         </div>
 
@@ -791,7 +793,7 @@ function renderAllocationEditor(detail, isRetry = false) {
           disabled={loading}
         >
           <i className="bi bi-arrow-clockwise me-1"></i>
-          Refresh
+          Làm mới
         </button>
       </div>
 
@@ -824,7 +826,7 @@ function renderAllocationEditor(detail, isRetry = false) {
         <div className="card-header bg-white py-3">
           <h6 className="fw-bold mb-0">
             <i className="bi bi-box-arrow-up me-2"></i>
-            Create Export Receipt
+            Tạo phiếu xuất
           </h6>
         </div>
 
@@ -833,7 +835,7 @@ function renderAllocationEditor(detail, isRetry = false) {
             <div className="row g-3 mb-4">
               <div className="col-md-6">
                 <label className="form-label">
-                  Recipient <span className="text-danger">*</span>
+                  Người nhận <span className="text-danger">*</span>
                 </label>
 
                 <input
@@ -841,26 +843,26 @@ function renderAllocationEditor(detail, isRetry = false) {
                   className="form-control"
                   value={recipient}
                   onChange={event => setRecipient(event.target.value)}
-                  placeholder="Enter recipient name"
+                  placeholder="Nhập tên người nhận"
                   required
                 />
               </div>
 
               <div className="col-md-6">
-                <label className="form-label">Purpose</label>
+                <label className="form-label">Mục đích</label>
 
                 <input
                   type="text"
                   className="form-control"
                   value={purpose}
                   onChange={event => setPurpose(event.target.value)}
-                  placeholder="Enter export purpose"
+                  placeholder="Nhập mục đích xuất kho"
                 />
               </div>
             </div>
 
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h6 className="fw-bold mb-0">Export Details</h6>
+              <h6 className="fw-bold mb-0">Chi tiết xuất kho</h6>
 
               <button
                 type="button"
@@ -868,7 +870,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                 onClick={addDetail}
               >
                 <i className="bi bi-plus-lg me-1"></i>
-                Add Product
+                Thêm sản phẩm
               </button>
             </div>
 
@@ -878,7 +880,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                 key={detail.key}
               >
                 <div className="d-flex justify-content-between align-items-center mb-3">
-                  <strong>Product #{index + 1}</strong>
+                  <strong>Sản phẩm #{index + 1}</strong>
 
                   <button
                     type="button"
@@ -887,13 +889,13 @@ function renderAllocationEditor(detail, isRetry = false) {
                     onClick={() => removeDetail(detail.key)}
                   >
                     <i className="bi bi-trash me-1"></i>
-                    Remove
+                    Xóa
                   </button>
                 </div>
 
                 <div className="row g-3">
                   <div className="col-md-8">
-                    <label className="form-label">Product</label>
+                    <label className="form-label">Sản phẩm</label>
 
                     <select
                       className="form-select"
@@ -906,7 +908,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                       }
                       required
                     >
-                      <option value="">Select product</option>
+                      <option value="">Chọn sản phẩm</option>
 
                       {products.map(product => (
                         <option
@@ -921,7 +923,7 @@ function renderAllocationEditor(detail, isRetry = false) {
 
                   <div className="col-md-4">
                     <label className="form-label">
-                      Export Quantity
+                      Số lượng xuất
                     </label>
 
                     <input
@@ -947,13 +949,12 @@ function renderAllocationEditor(detail, isRetry = false) {
 
                     {detail.lots.length === 0 ? (
                       <div className="alert alert-warning mb-0">
-                        No available lots for this product.
+                        Sản phẩm này chưa có lô khả dụng.
                       </div>
                     ) : (
                       <>
                         <div className="small text-secondary mb-2">
-                          Select the lots manually. The system will not
-                          automatically allocate stock.
+                          Hãy chọn lô thủ công; hệ thống không tự phân bổ hàng.
                         </div>
 
                         {renderAllocationEditor(detail)}
@@ -973,12 +974,12 @@ function renderAllocationEditor(detail, isRetry = false) {
                 {submitting ? (
                   <>
                     <span className="spinner-border spinner-border-sm me-2"></span>
-                    Processing...
+                    Đang xử lý...
                   </>
                 ) : (
                   <>
                     <i className="bi bi-check-lg me-1"></i>
-                    Create Export
+                    Tạo phiếu xuất
                   </>
                 )}
               </button>
@@ -991,7 +992,7 @@ function renderAllocationEditor(detail, isRetry = false) {
       <div className="card border-0 shadow-sm">
         <div className="card-header bg-white py-3">
           <h6 className="fw-bold mb-0">
-            Export History ({receipts.length})
+            Lịch sử xuất kho ({receipts.length})
           </h6>
         </div>
 
@@ -1000,13 +1001,13 @@ function renderAllocationEditor(detail, isRetry = false) {
             <table className="table table-hover table-bordered align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th>Receipt Code</th>
-                  <th>Recipient</th>
-                  <th>Purpose</th>
-                  <th>Details</th>
-                  <th>Status</th>
-                  <th>Created At</th>
-                  <th>Action</th>
+                  <th>Mã phiếu</th>
+                  <th>Người nhận</th>
+                  <th>Mục đích</th>
+                  <th>Chi tiết</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày tạo</th>
+                  <th>Thao tác</th>
                 </tr>
               </thead>
 
@@ -1014,13 +1015,13 @@ function renderAllocationEditor(detail, isRetry = false) {
                 {loading ? (
                   <tr>
                     <td colSpan="7" className="text-center py-4">
-                      Loading...
+                      Đang tải...
                     </td>
                   </tr>
                 ) : receipts.length === 0 ? (
                   <tr>
                     <td colSpan="7" className="text-center text-muted py-4">
-                      No export receipts found.
+                      Chưa có phiếu xuất nào.
                     </td>
                   </tr>
                 ) : (
@@ -1044,7 +1045,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                           }
                         >
                           <i className="bi bi-eye me-1"></i>
-                          Details
+                          Chi tiết
                         </button>
                       </td>
                     </tr>
@@ -1068,7 +1069,7 @@ function renderAllocationEditor(detail, isRetry = false) {
               <div className="modal-header">
                 <div>
                   <h5 className="modal-title fw-bold">
-                    Export Receipt Details
+                    Chi tiết phiếu xuất
                   </h5>
                   <small className="text-muted">
                     {selectedReceipt.receiptCode}
@@ -1085,37 +1086,37 @@ function renderAllocationEditor(detail, isRetry = false) {
               <div className="modal-body">
                 <div className="row g-3 mb-4">
                   <div className="col-md-6">
-                    <strong>Recipient:</strong>{' '}
+                    <strong>Người nhận:</strong>{' '}
                     {selectedReceipt.recipient}
                   </div>
 
                   <div className="col-md-6">
-                    <strong>Purpose:</strong>{' '}
+                    <strong>Mục đích:</strong>{' '}
                     {selectedReceipt.purpose || '-'}
                   </div>
 
                   <div className="col-md-6">
-                    <strong>Status:</strong>{' '}
+                    <strong>Trạng thái:</strong>{' '}
                     {getStatusBadge(selectedReceipt.status)}
                   </div>
 
                   <div className="col-md-6">
-                    <strong>Created At:</strong>{' '}
+                    <strong>Ngày tạo:</strong>{' '}
                     {formatDate(selectedReceipt.createdAt)}
                   </div>
                 </div>
 
-                <h6 className="fw-bold mb-3">Products</h6>
+                <h6 className="fw-bold mb-3">Sản phẩm</h6>
 
                 <div className="table-responsive">
                   <table className="table table-bordered align-middle">
                     <thead className="table-light">
                       <tr>
-                        <th>Detail ID</th>
-                        <th>Product</th>
-                        <th>Quantity</th>
-                        <th>Status</th>
-                        <th>Lot Allocations</th>
+                        <th>Mã chi tiết</th>
+                        <th>Sản phẩm</th>
+                        <th>Số lượng</th>
+                        <th>Trạng thái</th>
+                        <th>Phân bổ lô hàng</th>
                       </tr>
                     </thead>
 
@@ -1148,7 +1149,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                   <div className="border rounded p-3 mt-4">
                     <div className="d-flex justify-content-between align-items-center mb-3">
                       <h6 className="fw-bold mb-0">
-                        Retry Failed Details
+                        Thử lại mục lỗi
                       </h6>
 
                       <button
@@ -1156,7 +1157,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                         onClick={prepareRetry}
                         disabled={retryLoading || processing}
                       >
-                        {retryLoading ? 'Loading...' : 'Adjust Retry Details'}
+                        {retryLoading ? 'Đang tải...' : 'Điều chỉnh mục cần thử lại'}
                       </button>
                     </div>
 
@@ -1173,7 +1174,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                         <div className="row g-3">
                           <div className="col-md-4">
                             <label className="form-label">
-                              New Export Quantity
+                              Số lượng xuất mới
                             </label>
 
                             <input
@@ -1203,7 +1204,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                           onClick={handleRetry}
                           disabled={processing}
                         >
-                          {processing ? 'Processing...' : 'Retry Export'}
+                          {processing ? 'Đang xử lý...' : 'Thử xuất lại'}
                         </button>
                       </div>
                     )}
@@ -1221,7 +1222,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                     disabled={processing}
                   >
                     <i className="bi bi-arrow-counterclockwise me-1"></i>
-                    Rollback Export
+                    Hoàn tác xuất kho
                   </button>
                 )}
 
@@ -1229,7 +1230,7 @@ function renderAllocationEditor(detail, isRetry = false) {
                   className="btn btn-secondary"
                   onClick={closeReceipt}
                 >
-                  Close
+                  Đóng
                 </button>
               </div>
             </div>

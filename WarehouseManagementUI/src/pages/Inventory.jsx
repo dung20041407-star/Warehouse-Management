@@ -8,7 +8,7 @@ const PRODUCT_API = '/api/Products'
 async function getErrorMessage(response) {
   const text = await response.text()
 
-  if (!text) return `Request failed: HTTP ${response.status}`
+  if (!text) return `Yêu cầu thất bại: HTTP ${response.status}`
 
   try {
     const data = JSON.parse(text)
@@ -132,8 +132,8 @@ const [inventoryResponse, productsResponse, transactionsResponse] =
 
     setSelectedProduct({
       ...item,
-      productCode: product?.productCode || `Product #${item.productId}`,
-      productName: product?.productName || 'Unknown Product',
+      productCode: product?.productCode || `Sản phẩm #${item.productId}`,
+      productName: product?.productName || 'Sản phẩm không xác định',
     })
 
     setShowLots(true)
@@ -172,7 +172,7 @@ const response = await apiFetch(
 
     return product
       ? `${product.productCode} - ${product.productName}`
-      : `Product #${productId}`
+      : `Sản phẩm #${productId}`
   }
 
   // Transaction type display
@@ -180,19 +180,19 @@ const response = await apiFetch(
     switch (type) {
       case 'Import':
         return {
-          label: 'Import',
+          label: 'Nhập kho',
           className: 'bg-success',
         }
 
       case 'Export':
         return {
-          label: 'Export',
+          label: 'Xuất kho',
           className: 'bg-danger',
         }
 
       case 'ExportReversal':
         return {
-          label: 'Export Reversal',
+          label: 'Hoàn tác xuất kho',
           className: 'bg-warning text-dark',
         }
 
@@ -209,9 +209,9 @@ const response = await apiFetch(
       {/* Page header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Inventory</h4>
+          <h4 className="fw-bold mb-1">Tồn kho</h4>
           <p className="text-secondary mb-0">
-            Monitor stock quantities and inventory lots
+            Theo dõi số lượng hàng và các lô trong kho
           </p>
         </div>
 
@@ -221,18 +221,18 @@ const response = await apiFetch(
           disabled={loading}
         >
           <i className="bi bi-arrow-clockwise me-2"></i>
-          Refresh
+          Làm mới
         </button>
       </div>
 
       {error && (
         <div className="alert alert-danger">
-          Cannot load inventory: {error}
+          Không thể tải dữ liệu kho: {error}
           <button
             className="btn btn-sm btn-outline-danger ms-3"
             onClick={fetchInventoryData}
           >
-            Retry
+            Thử lại
           </button>
         </div>
       )}
@@ -243,7 +243,7 @@ const response = await apiFetch(
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <div className="text-secondary mb-2">
-                Products in Inventory
+                Mặt hàng trong kho
               </div>
               <h3 className="fw-bold mb-0">
                 {totalProducts}
@@ -256,7 +256,7 @@ const response = await apiFetch(
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <div className="text-secondary mb-2">
-                Total Stock Quantity
+                Tổng số lượng tồn
               </div>
               <h3 className="fw-bold mb-0">
                 {totalQuantity.toLocaleString('vi-VN')}
@@ -269,7 +269,7 @@ const response = await apiFetch(
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <div className="text-secondary mb-2">
-                Total Transactions
+                Tổng giao dịch
               </div>
               <h3 className="fw-bold mb-0">
                 {transactions.length}
@@ -284,13 +284,13 @@ const response = await apiFetch(
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h6 className="fw-bold mb-0">
-              Inventory List ({filteredInventory.length})
+              Danh sách tồn kho ({filteredInventory.length})
             </h6>
 
             <input
               type="text"
               className="form-control"
-              placeholder="Search by product code or name..."
+              placeholder="Tìm theo mã hoặc tên sản phẩm..."
               style={{ width: '300px' }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -301,7 +301,7 @@ const response = await apiFetch(
             <div className="text-center py-5">
               <div className="spinner-border text-primary"></div>
               <p className="text-secondary mt-2">
-                Loading inventory...
+                Đang tải dữ liệu kho...
               </p>
             </div>
           ) : !error && (
@@ -309,11 +309,11 @@ const response = await apiFetch(
               <table className="table table-hover align-middle">
                 <thead className="table-light">
                   <tr>
-                    <th>Product Code</th>
-                    <th>Product Name</th>
-                    <th className="text-center">Quantity</th>
-                    <th>Last Updated</th>
-                    <th className="text-center">Action</th>
+                    <th>Mã sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th className="text-center">Số lượng</th>
+                    <th>Cập nhật lần cuối</th>
+                    <th className="text-center">Thao tác</th>
                   </tr>
                 </thead>
 
@@ -324,7 +324,7 @@ const response = await apiFetch(
                         colSpan="5"
                         className="text-center text-secondary py-4"
                       >
-                        No inventory records found
+                        Chưa có dữ liệu tồn kho
                       </td>
                     </tr>
                   ) : (
@@ -335,11 +335,11 @@ const response = await apiFetch(
                         <tr key={item.productId}>
                           <td className="fw-semibold">
                             {product?.productCode ||
-                              `Product #${item.productId}`}
+                              `Sản phẩm #${item.productId}`}
                           </td>
 
                           <td>
-                            {product?.productName || 'Unknown Product'}
+                            {product?.productName || 'Sản phẩm không xác định'}
                           </td>
 
                           <td className="text-center fw-semibold">
@@ -356,7 +356,7 @@ const response = await apiFetch(
                               onClick={() => handleViewLots(item)}
                             >
                               <i className="bi bi-boxes me-1"></i>
-                              View Lots
+                              Xem các lô
                             </button>
                           </td>
                         </tr>
@@ -374,7 +374,7 @@ const response = await apiFetch(
       <div className="card border-0 shadow-sm">
         <div className="card-body">
           <h6 className="fw-bold mb-3">
-            Transaction History ({transactions.length})
+            Lịch sử giao dịch ({transactions.length})
           </h6>
 
           {loading ? (
@@ -386,12 +386,12 @@ const response = await apiFetch(
               <table className="table table-hover align-middle">
                 <thead className="table-light">
                   <tr>
-                    <th>Transaction ID</th>
-                    <th>Product</th>
-                    <th>Type</th>
-                    <th className="text-center">Quantity Change</th>
-                    <th>Reference ID</th>
-                    <th>Created At</th>
+                    <th>Mã giao dịch</th>
+                    <th>Sản phẩm</th>
+                    <th>Loại</th>
+                    <th className="text-center">Thay đổi số lượng</th>
+                    <th>Mã tham chiếu</th>
+                    <th>Ngày tạo</th>
                   </tr>
                 </thead>
 
@@ -402,7 +402,7 @@ const response = await apiFetch(
                         colSpan="6"
                         className="text-center text-secondary py-4"
                       >
-                        No transactions found
+                        Chưa có giao dịch
                       </td>
                     </tr>
                   ) : (
@@ -471,7 +471,7 @@ const response = await apiFetch(
                 <div className="modal-header">
                   <div>
                     <h5 className="modal-title fw-bold">
-                      Inventory Lots
+                      Các lô hàng
                     </h5>
 
                     {selectedProduct && (
@@ -493,7 +493,7 @@ const response = await apiFetch(
                   {selectedProduct && (
                     <div className="alert alert-light border">
                       <div className="d-flex justify-content-between">
-                        <span>Current Inventory Quantity</span>
+                        <span>Số lượng tồn hiện tại</span>
                         <strong>
                           {selectedProduct.quantity.toLocaleString('vi-VN')}
                         </strong>
@@ -505,25 +505,25 @@ const response = await apiFetch(
                     <div className="text-center py-5">
                       <div className="spinner-border text-primary"></div>
                       <p className="text-secondary mt-2">
-                        Loading lots...
+                        Đang tải các lô...
                       </p>
                     </div>
                   ) : lotsError ? (
                     <div className="alert alert-danger">
-                      Cannot load lots: {lotsError}
+                      Không thể tải lô hàng: {lotsError}
                     </div>
                   ) : (
                     <div className="table-responsive">
                       <table className="table table-hover align-middle">
                         <thead className="table-light">
                           <tr>
-                            <th>Lot ID</th>
-                            <th>Import Receipt ID</th>
-                            <th>Import Detail ID</th>
-                            <th className="text-center">Initial Quantity</th>
-                            <th className="text-center">Remaining Quantity</th>
-                            <th>Unit Cost</th>
-                            <th>Created At</th>
+                            <th>Mã lô</th>
+                            <th>Mã phiếu nhập</th>
+                            <th>Mã chi tiết nhập</th>
+                            <th className="text-center">Số lượng ban đầu</th>
+                            <th className="text-center">Số lượng còn lại</th>
+                            <th>Đơn giá</th>
+                            <th>Ngày tạo</th>
                           </tr>
                         </thead>
 
@@ -534,7 +534,7 @@ const response = await apiFetch(
                                 colSpan="7"
                                 className="text-center text-secondary py-4"
                               >
-                                No lots found
+                                Chưa có lô hàng
                               </td>
                             </tr>
                           ) : (
@@ -577,7 +577,7 @@ const response = await apiFetch(
                     className="btn btn-secondary"
                     onClick={handleCloseLots}
                   >
-                    Close
+                    Đóng
                   </button>
                 </div>
               </div>
